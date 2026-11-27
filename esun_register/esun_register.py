@@ -11,7 +11,7 @@
 用法：
   pip install playwright && playwright install chromium
   export ESUN_ID=A123456789
-  export ESUN_BIRTH=0750101        # 依頁面格式（民國 YYYMMDD 或西元 YYYYMMDD）
+  export ESUN_BIRTH=0750101        # 民國 YYYMMDD，例：0720102
   python esun_register.py
 """
 import os
@@ -44,16 +44,14 @@ def main():
         page = browser.new_page()
         page.goto(URL, wait_until="domcontentloaded")
 
-        ok_id = fill_first(page, [
-            "input[placeholder*='身分證']", "input[name*='id' i]",
-            "input[id*='id' i][type='text']"], uid)
-        ok_birth = fill_first(page, [
-            "input[placeholder*='生日']", "input[name*='birth' i]",
-            "input[id*='birth' i]"], birth)
+        # 官網欄位（2026-11 實測）：#iInputCHID 身分證、#iInputDTBR 生日(民國YYYMMDD)
+        ok_id = fill_first(page, ["#iInputCHID", "input[placeholder*='A123']"], uid)
+        ok_birth = fill_first(page, ["#iInputDTBR", "input[placeholder*='0720102']"], birth)
         print(f"身分證欄位：{'已填' if ok_id else '找不到，請手動填'}；"
               f"生日欄位：{'已填' if ok_birth else '找不到，請手動填'}")
+        page.locator("#iInputCaptcha").focus()
 
-        input("👉 請在瀏覽器輸入驗證碼並登入，看到活動清單後按 Enter…")
+        input("👉 請在瀏覽器：①勾選兩個同意條款 ②輸入圖形驗證碼 ③按「送出」（如有 OTP 一併完成）\n   看到活動清單後回到這裡按 Enter…")
 
         boxes = page.locator("input[type='checkbox']:not(:disabled)")
         checked = 0
