@@ -21,7 +21,7 @@ from playwright.sync_api import sync_playwright
 
 URL = os.getenv(
     "ESUN_REG_URL",
-    "https://event.esunbank.com.tw/credit/registration/index.html",
+    "https://card.esunbank.com.tw/EsunCreditweb/txnservice/identify?PRJCD=ALLACTIV",
 )
 
 
