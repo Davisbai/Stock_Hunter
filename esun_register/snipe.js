@@ -1,7 +1,7 @@
 // 玉山限量活動定時搶登錄（雲端用）
 // 用法: U=身分證 B=生日 ACT='活動名稱關鍵字' OPEN='2026-12-23T17:00:00+08:00' node snipe.js <工作目錄>
 // 流程: 開登入頁 → 產生 captcha.png → 等 <dir>/cap.txt（人或 Claude 填入）→ 登入
-//       → 開放前每 3 秒、開放後每 1 秒重新整理 → 按鈕變 activityLogin 立即點擊 → 截圖
+//       → 用頁面自己的 refreshPage() 刷新（F5 會被登出）；開放前每 3 秒、開放後每 1 秒重新整理 → 按鈕變 activityLogin 立即點擊 → 截圖
 // 若登入逾時被登出會重新產生 captcha.png 並等待新的 cap.txt
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
 const D=process.argv[2]||'.';const f=n=>path.join(D,n);const W=ms=>new Promise(r=>setTimeout(r,ms));
@@ -29,7 +29,7 @@ for(let n=0;;n++){
     fs.writeFileSync(f('result.txt'),await p.evaluate(()=>document.body.innerText));log('DONE');break}
   if(Date.now()>OPEN+20*60e3){log('GIVE_UP');await p.screenshot({path:f('result.png'),fullPage:true});break}
   await W(Date.now()<OPEN-5000?3000:1000);
-  await p.reload({waitUntil:'domcontentloaded'}).catch(()=>{});
+  await Promise.all([p.waitForNavigation({waitUntil:'domcontentloaded',timeout:15000}).catch(()=>{}),p.evaluate(()=>{try{refreshPage('activitySection')}catch(e){}})]);
   if(!await p.$('#activitySectionBtn')){log('SESSION_LOST');await login()}
   if(n%20==0)log('waiting...');
 }
