@@ -1,179 +1,252 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>海峽訊號：中美推演</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: 輕快的桌遊推演，水彩海圖氣氛
-   IDEA: 一張會動的海峽沙盤，像手繪的作戰桌
-   PICTURE: 3D 海面、兩支艦隊、貨櫃船，誤讀訊號在船上冒泡
-   COLOUR and TYPE: 粉彩海藍 #8fc3d6、櫻粉 #e9a7a7、墨色 #1d2a3a；Noto Serif TC 標題
-   LAYOUT: 全螢幕沙盤，上方儀表，下方卡片抽屜 */
-:root{color-scheme:light dark;--ink:#1d2a3a;--paper:rgba(253,250,243,.94);--sea:#4f8fa8;--red:#c4504a;--gold:#d9a441}
+/* VOICE: 策略桌遊，水彩沙盤；資訊密但好讀
+   IDEA: 雙方各出牌的危機推演桌，訊號會被誤讀
+   PICTURE: 3D 海峽：艦隊數量隨軍力、距離隨緊張、商船隨貿易變化
+   COLOUR and TYPE: 美方藍 #3f6fb0、中方紅 #c4504a、緊張金 #d9a441；Noto Serif TC
+   LAYOUT: 上方雙邊國力、緊張階梯；下方手牌橫滑與戰報 */
+:root{--ink:#1d2a3a;--paper:rgba(253,250,243,.95);--us:#3f6fb0;--cn:#c4504a;--gold:#d9a441;--sea:#4f8fa8}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#cfe3ea;font:16px/1.5 "Noto Sans TC",system-ui,sans-serif;color:var(--ink)}
-#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-#hud{position:fixed;top:0;left:0;right:0;padding:max(10px,env(safe-area-inset-top)) 12px 8px;display:grid;gap:6px;pointer-events:none}
-.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
-#yr{font:900 26px/1 "Noto Serif TC",serif;background:var(--paper);padding:6px 12px;border-radius:12px;box-shadow:0 2px 8px #0002}
-#phase{font-size:14px;background:var(--paper);padding:6px 10px;border-radius:12px;font-weight:700}
-.m{display:grid;grid-template-columns:3.2em minmax(0,1fr) 2.2em;gap:6px;align-items:center;background:var(--paper);border-radius:10px;padding:4px 10px;font-size:13px;font-weight:700}
-.bar{height:10px;border-radius:6px;background:#0001;overflow:hidden}.bar i{display:block;height:100%;transition:width .4s}
-.m b{text-align:right;font-variant-numeric:tabular-nums}
-#sheet{position:fixed;left:0;right:0;bottom:0;padding:0 12px max(12px,env(safe-area-inset-bottom));display:flex;justify-content:center}
-.card{width:100%;max-width:520px;background:var(--paper);border-radius:18px;padding:16px 16px 12px;box-shadow:0 -4px 24px #0003;animation:up .35s ease-out}
-@keyframes up{from{transform:translateY(40px);opacity:0}}
-@media(prefers-reduced-motion:reduce){.card{animation:none}}
-.card h2{font:900 22px/1.2 "Noto Serif TC",serif;margin:0 0 4px}
-.card p{margin:0 0 10px;font-size:15px}
-.ch{display:grid;gap:8px}
-button{font:700 16px "Noto Sans TC",sans-serif;min-height:48px;border:0;border-radius:12px;padding:8px 14px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px #1d2a3a22;text-align:left;cursor:pointer}
-button:active{transform:scale(.98)}button:focus-visible{outline:3px solid var(--gold)}
-button small{display:block;font-weight:400;font-size:13px;opacity:.75}
-button.go{background:var(--ink);color:#fff;text-align:center}
-.hint{font-size:13px;opacity:.7;margin-top:8px}
-#toast{position:fixed;top:40%;left:50%;transform:translate(-50%,-50%);font:900 28px "Noto Serif TC",serif;color:#fff;text-shadow:0 2px 10px #000a;pointer-events:none;opacity:0;transition:opacity .3s;text-align:center;white-space:nowrap}
-.end{font:900 34px/1.1 "Noto Serif TC",serif;margin:2px 0 6px}
-.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:8px;background:#0001;margin:0 4px 6px 0}
+html,body{margin:0;height:100%;overflow:hidden;background:#cfe3ea;font:15px/1.45 "Noto Sans TC",system-ui,sans-serif;color:var(--ink)}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#hud{position:fixed;top:0;left:0;right:0;padding:max(8px,env(safe-area-inset-top)) 8px 0;display:grid;gap:5px;pointer-events:none}
+.pan{background:var(--paper);border-radius:12px;box-shadow:0 2px 8px #0002;padding:6px 10px}
+.top{display:flex;gap:6px;align-items:stretch}
+#date{font:900 20px/1.1 "Noto Serif TC",serif;white-space:nowrap}
+#date small{display:block;font:700 12px "Noto Sans TC";opacity:.7}
+.lad{flex:1}
+.lad .l{display:flex;justify-content:space-between;font-size:12px;font-weight:700}
+.bar{height:9px;border-radius:6px;background:#0001;overflow:hidden;margin-top:2px}.bar i{display:block;height:100%;transition:width .5s}
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.sd h4{margin:0 0 2px;font:900 14px "Noto Serif TC",serif;display:flex;justify-content:space-between}
+.st{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:4px;align-items:center;font-size:11.5px;line-height:1.25}
+.st b{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.st .bar{margin:0;height:6px}
+.dl{font-size:11px;font-weight:700}.up{color:#2f8a55}.dn{color:#c4504a}
+#bot{position:fixed;left:0;right:0;bottom:0;padding:0 8px max(8px,env(safe-area-inset-bottom));display:grid;gap:6px}
+#log{max-height:22vh;overflow:auto;font-size:13px}
+#log p{margin:2px 0}#log .mis{color:#b0392f;font-weight:700}
+.hand{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:2px}
+.cd{flex:none;width:clamp(138px,40vw,170px);scroll-snap-align:start;background:#fff;border-radius:12px;padding:8px 9px;box-shadow:0 2px 8px #0002;border:2px solid transparent;cursor:pointer;font-size:12.5px;text-align:left;color:var(--ink);font-family:inherit}
+.cd.sel{border-color:var(--gold);background:#fff8e6}
+.cd .k{font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px;color:#fff}
+.cd h5{margin:4px 0 2px;font:900 15px/1.2 "Noto Serif TC",serif}
+.cd .fx{opacity:.8;line-height:1.35}
+.cd[disabled]{opacity:.4}
+.acts{display:flex;gap:6px}
+button.b{font:700 15px "Noto Sans TC";min-height:44px;border:0;border-radius:12px;padding:6px 12px;background:var(--ink);color:#fff;cursor:pointer;flex:1}
+button.g{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px #1d2a3a22;flex:none}
+button:focus-visible,.cd:focus-visible{outline:3px solid var(--gold)}
+#modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#0004;padding:16px}
+#modal.on{display:flex}
+#modal .pan{max-width:460px;width:100%;padding:16px;max-height:86vh;overflow:auto}
+#modal h2{font:900 24px/1.2 "Noto Serif TC",serif;margin:0 0 6px}
+#modal p{margin:0 0 10px}
+.ch{display:grid;gap:8px}.ch button.b{text-align:left}.ch button small{display:block;font-weight:400;font-size:12.5px;opacity:.8}
+#toast{position:fixed;top:42%;left:50%;transform:translate(-50%,-50%);font:900 24px "Noto Serif TC",serif;color:#fff;text-shadow:0 2px 10px #000a;pointer-events:none;opacity:0;transition:opacity .3s;white-space:nowrap}
+#storm{position:fixed;top:44%;left:0;right:0;text-align:center;font:900 20px "Noto Serif TC";color:#fff;text-shadow:0 2px 8px #000a;pointer-events:none;display:none}
+.hidden{display:none!important}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="hud">
- <div class="row"><div id="yr">2027</div><div id="phase">海峽訊號</div></div>
- <div class="m">緊張<div class="bar"><i id="bT" style="background:var(--red)"></i></div><b id="vT"></b></div>
- <div class="m">互信<div class="bar"><i id="bR" style="background:var(--sea)"></i></div><b id="vR"></b></div>
- <div class="m">經濟<div class="bar"><i id="bE" style="background:var(--gold)"></i></div><b id="vE"></b></div>
+ <div class="top"><div class="pan" id="date">2027<small>Q1</small></div>
+  <div class="pan lad"><div class="l"><span>緊張階梯：<span id="lv"></span></span><span id="tv"></span></div><div class="bar"><i id="tb" style="background:linear-gradient(90deg,#7fb6c9,#d9a441,#c4504a)"></i></div>
+  <div class="l" style="margin-top:3px"><span>互信 <b id="rv"></b>　貿易 <b id="trv"></b></span><span id="ap"></span></div></div></div>
+ <div class="sides"><div class="pan sd" id="sUS"></div><div class="pan sd" id="sCN"></div></div>
 </div>
-<div id="toast"></div>
-<div id="sheet"></div>
+<div id="storm"></div><div id="toast"></div>
+<div id="bot" class="hidden">
+ <div class="pan" id="log"></div>
+ <div class="hand" id="hand"></div>
+ <div class="acts"><button class="b g" id="tg">戰報</button><button class="b" id="end">執行本季行動</button></div>
+</div>
+<div id="modal"><div class="pan" id="mb"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
-const $=id=>document.getElementById(id);
-const EVENTS=[
- {y:2027,t:"晶片與稀土成為談判籌碼",d:"一方收緊高階晶片出口，另一方暗示稀土配額。市場開始緊張。",c:[
-  ["開設專家級對話小組","慢，但能降溫",{T:-8,R:8,E:-3}],
-  ["以關稅對等回擊","國內叫好，市場震盪",{T:10,R:-8,E:-8}],
-  ["多元採購、悄悄備料","不表態，先保經濟",{T:2,R:0,E:6}]]},
- {y:2028,t:"台美選舉年，訊號易被誤讀",d:"一句競選表態被對岸解讀為立場改變，演訓消息傳出。",c:[
-  ["熱線即時澄清","各方說明立場，止於外交",{T:-10,R:10,E:0}],
-  ["沉默以對","讓對方猜，風險自負",{T:8,R:-6,E:0}],
-  ["公開事先通報演訓","透明換取可預期",{T:-5,R:6,E:-2}]]},
- {y:2029,t:"出口許可能否談出規則？",d:"雙方代表在第三地會面，討論出口管制清單與許可流程。",c:[
-  ["提出明確白名單","有規則的競爭",{T:-6,R:8,E:6}],
-  ["堅持全面管制","安全優先，成本自付",{T:6,R:-4,E:-8}],
-  ["分階段試行","保留彈性",{T:-3,R:4,E:3}]]},
- {y:2030,t:"企業調整供應鏈",d:"廠商把產能移往第三地，港口與航道壓力上升。",c:[
-  ["建立航運安全協議","避免海上擦槍走火",{T:-8,R:8,E:2}],
-  ["補貼本土製造","經濟回穩，但互不信任",{T:3,R:-3,E:8}],
-  ["增加護航巡邏","更安全？也更擁擠",{T:9,R:-5,E:3}]]},
- {y:2031,t:"規則，還是長期對峙？",d:"五年累積的信任與誤解，即將決定下一個十年的框架。",c:[
-  ["簽署危機溝通備忘錄","給下一代一條熱線",{T:-10,R:10,E:2}],
-  ["維持現狀不簽字","臨時措施成為常態",{T:4,R:-4,E:0}],
-  ["大規模聯合軍演展示決心","嚇阻或誤判，一線之隔",{T:14,R:-10,E:-4}]]}
+const $=id=>document.getElementById(id),cl=v=>Math.max(0,Math.min(100,v)),rnd=Math.random,pick=a=>a[rnd()*a.length|0];
+const NM={US:"美方",CN:"中方"},OP={US:"CN",CN:"US"},LB={E:"經濟",K:"科技",M:"軍力",P:"民意",A:"盟友"};
+const CAT={外交:"#4f8fa8",經濟:"#b08a3a",科技:"#6a7fb0",軍事:"#c4504a",資訊:"#7a9e6e"};
+/* me/op: 對自己/對方國力；T 緊張 R 互信 Tr 貿易；h 敵意訊號 -1..1；inc 事故機率 */
+const CARDS=[
+ {n:"熱線通話",c:"外交",me:{P:-1},T:-7,R:6,h:-.8,d:"降溫，但國內嫌軟"},
+ {n:"元首峰會",c:"外交",me:{P:2},T:-10,R:10,Tr:4,h:-1,req:s=>s.R>=40,d:"需互信 ≥40"},
+ {n:"拉攏盟友",c:"外交",me:{A:7},op:{A:-2},T:3,R:-3,h:.4,d:"擴大陣營"},
+ {n:"第三方斡旋",c:"外交",me:{A:2},T:-5,R:5,h:-.5,d:"借力降溫"},
+ {n:"加徵關稅",c:"經濟",me:{E:-2,P:4},op:{E:-5},T:5,Tr:-8,h:.6,d:"兩敗俱傷"},
+ {n:"關稅休戰",c:"經濟",me:{E:3,P:-2},op:{E:2},T:-4,R:3,Tr:8,h:-.6,d:"貿易回溫"},
+ {n:"出口管制",c:"經濟",me:{E:-2},op:{K:-7},T:6,Tr:-5,h:.7,d:"US 管晶片／CN 管稀土"},
+ {n:"產業補貼",c:"經濟",me:{K:4,E:-2,P:1},T:1,h:.1,d:"自主供應鏈"},
+ {n:"研發衝刺",c:"科技",me:{K:6,E:-3},h:0,d:"長期投資"},
+ {n:"技術合作試點",c:"科技",me:{K:2},op:{K:2},T:-3,R:5,Tr:3,h:-.6,d:"氣候、醫療共研"},
+ {n:"網路滲透",c:"科技",me:{K:3},op:{K:-4},T:4,h:.5,spy:1,d:"可能被抓包"},
+ {n:"例行巡航",c:"軍事",me:{M:1,P:1},T:4,h:.4,inc:.08,d:"展現存在"},
+ {n:"大型演訓",c:"軍事",me:{M:3,P:4},T:10,R:-4,h:.9,inc:.2,d:"嚇阻或誤判"},
+ {n:"軍費擴張",c:"軍事",me:{M:6,E:-4},T:4,h:.5,d:"長期軍力"},
+ {n:"演訓事先通報",c:"軍事",me:{P:-1},T:-4,R:4,h:-.4,d:"透明可預期"},
+ {n:"強硬發言",c:"資訊",me:{P:5},T:4,R:-2,h:.6,d:"選票愛聽"},
+ {n:"澄清聲明",c:"資訊",me:{P:-1},T:-3,R:3,h:-.5,d:"解除誤讀"},
+ {n:"輿論攻勢",c:"資訊",me:{A:2},op:{P:-4},T:3,R:-3,h:.5,d:"打擊對方民意"}
 ];
-let S={T:35,R:50,E:60},round=0,mode="intro",signals=[],spawnT=0,stormT=0,score=0;
-const cl=v=>Math.max(0,Math.min(100,v));
-function hud(){for(const[k,b,v]of[["T","bT","vT"],["R","bR","vR"],["E","bE","vE"]]){$(b).style.width=S[k]+"%";$(v).textContent=Math.round(S[k])}}
-function toast(s,col){const t=$("toast");t.textContent=s;t.style.color=col||"#fff";t.style.opacity=1;clearTimeout(t._h);t._h=setTimeout(()=>t.style.opacity=0,900)}
-function sheet(html){$("sheet").innerHTML=html?'<div class="card">'+html+'</div>':""}
+const EVENTS=[
+ {t:"颱風重創港口",d:"雙方航運受阻。",f:s=>{s.Tr=cl(s.Tr-6);s.US.E-=1;s.CN.E-=2}},
+ {t:"AI 晶片突破",d:"一方取得關鍵製程進展。",f:s=>{const k=rnd()<.5?"US":"CN";s[k].K+=6;s.T=cl(s.T+3);return NM[k]+"科技 +6"}},
+ {t:"稀土新礦發現",d:"供應鏈出現替代來源。",f:s=>{s.US.E+=2;s.CN.E-=1}},
+ {t:"金融市場震盪",d:"資金撤離風險資產。",f:s=>{s.US.E-=3;s.CN.E-=3;s.US.P-=2;s.CN.P-=2}},
+ {t:"漁船擦撞事件",d:"海上意外引發輿論。",inc:1},
+ {t:"第三國調停",d:"東南亞國家提出對話平台。",f:s=>{s.T=cl(s.T-5);s.R=cl(s.R+4)}},
+ {t:"駭客外洩文件",d:"雙方互指對方是幕後黑手。",f:s=>{s.R=cl(s.R-6);s.T=cl(s.T+4)}},
+ {t:"企業聯合呼籲",d:"跨國企業要求降溫保供應鏈。",f:s=>{s.Tr=cl(s.Tr+5);s.T=cl(s.T-3)}}
+];
+const LV=[[20,"和緩"],[40,"摩擦"],[60,"對峙"],[80,"危機邊緣"],[101,"急性危機"]];
+const lvl=t=>LV.find(x=>t<LV.indexOf(x)*0+x[0])[1];
+let G,me,sel=[],hand=[],mode="intro",signals=[],stormT=0,spawnT=0,stormHit=0,stormMiss=0,logOpen=true;
+function newGame(side){me=side;G={q:0,T:30,R:45,Tr:70,US:{E:62,K:70,M:68,P:52,A:65},CN:{E:60,K:55,M:58,P:60,A:40},mem:{US:0,CN:0},log:[],hist:[]}}
+const yr=()=>2027+(G.q/4|0),qt=()=>G.q%4+1;
+function elect(k){return (k=="US"&&yr()==2028&&qt()>=3)||(yr()==2028&&qt()==1)}
+
+/* ---------- UI ---------- */
+let prev=null;
+function sideHTML(k){const s=G[k],p=prev&&prev[k];
+ return `<h4 style="color:var(--${k.toLowerCase()})"><span>${NM[k]}${k==me?"（你）":"（AI）"}</span><span>${power(k)}</span></h4>`+
+ Object.keys(LB).map(x=>{const d=p?Math.round(s[x]-p[x]):0;return `<div class="st"><span>${LB[x]}</span><div class="bar"><i style="width:${cl(s[x])}%;background:var(--${k.toLowerCase()})"></i></div><b>${Math.round(s[x])}${d?`<span class="dl ${d>0?"up":"dn"}">${d>0?"+":""}${d}</span>`:""}</b></div>`}).join("")}
+const power=k=>{const s=G[k];return Math.round(s.E*.3+s.K*.25+s.M*.25+s.A*.2)};
+function hud(){for(const k of["US","CN"])$("s"+k).innerHTML=sideHTML(k);
+ $("date").innerHTML=yr()+`<small>Q${qt()}${elect(me)?"・選舉季":""}</small>`;
+ $("tb").style.width=G.T+"%";$("tv").textContent=Math.round(G.T);$("lv").textContent=lvl(G.T);
+ $("rv").textContent=Math.round(G.R);$("trv").textContent=Math.round(G.Tr);$("ap").textContent=`行動 ${sel.length}/2`}
+function fxText(c){const o=[];const f=(m,p)=>{for(const k in m||{})o.push(p+LB[k]+(m[k]>0?"+":"")+m[k])};f(c.me,"");f(c.op,"對方");
+ if(c.T)o.push("緊張"+(c.T>0?"+":"")+c.T);if(c.R)o.push("互信"+(c.R>0?"+":"")+c.R);if(c.Tr)o.push("貿易"+(c.Tr>0?"+":"")+c.Tr);return o.join("・")}
+function deal(){const pool=CARDS.filter(c=>!c.req||c.req(G));hand=[];const cats=Object.keys(CAT);
+ for(const ct of cats.sort(()=>rnd()-.5).slice(0,4))hand.push(pick(pool.filter(c=>c.c==ct)));
+ while(hand.length<6){const c=pick(pool);if(!hand.includes(c))hand.push(c)}sel=[];drawHand()}
+function drawHand(){$("hand").innerHTML=hand.map((c,i)=>`<button class="cd${sel.includes(i)?" sel":""}" data-i="${i}"><span class="k" style="background:${CAT[c.c]}">${c.c}</span><h5>${c.n}</h5><div class="fx">${fxText(c)}</div><div class="fx" style="opacity:.6">${c.d}</div></button>`).join("");
+ for(const b of document.querySelectorAll(".cd"))b.onclick=()=>{const i=+b.dataset.i;sel.includes(i)?sel.splice(sel.indexOf(i),1):sel.length<2&&sel.push(i);beep(500);drawHand();hud()}}
+function log(h){G.log.unshift(h);G.log=G.log.slice(0,30);$("log").innerHTML=G.log.join("")}
+function modal(h){$("mb").innerHTML=h;$("modal").classList.add("on")}
+function close(){$("modal").classList.remove("on")}
+function toast(s,col){const t=$("toast");t.textContent=s;t.style.color=col||"#fff";t.style.opacity=1;clearTimeout(t._h);t._h=setTimeout(()=>t.style.opacity=0,1100)}
+
+/* ---------- 規則 ---------- */
+function apply(k,c){const s=G[k],o=G[OP[k]],el=elect(k);
+ for(const x in c.me||{})s[x]=cl(s[x]+c.me[x]*(x=="P"&&el?1.6:1));
+ for(const x in c.op||{})o[x]=cl(o[x]+c.op[x]*(x=="K"&&c.n=="出口管制"&&o.K>s.K?.6:1));
+ if(c.n=="出口管制")k=="CN"?o.E=cl(o.E-2):0;
+ G.T=cl(G.T+(c.T||0)*(c.h>0&&el?1.3:1));G.R=cl(G.R+(c.R||0));G.Tr=cl(G.Tr+(c.Tr||0));
+ let note="";if(c.spy&&rnd()<.35){G.R=cl(G.R-8);G.T=cl(G.T+4);note=`<span class="mis">（被抓包！互信 -8）</span>`}
+ // 誤讀：低互信時善意也可能被讀成敵意
+ const noise=(rnd()-.4)*(1.3-G.R/100)*1.2,read=Math.max(-1,Math.min(1,c.h+noise));
+ G.mem[OP[k]]=G.mem[OP[k]]*.4+read;
+ const tag=read>.35?"挑釁":read<-.25?"善意":"中性",real=c.h>.35?"挑釁":c.h<-.25?"善意":"中性",mis=tag!=real;
+ if(mis&&tag=="挑釁"){G.T=cl(G.T+3)}
+ log(`<p><b style="color:var(--${k.toLowerCase()})">${NM[k]}</b>：${c.n} → ${NM[OP[k]]}解讀為<span class="${mis?"mis":""}">「${tag}」${mis?"（誤讀）":""}</span>${note}</p>`);
+ return c.inc||0}
+function aiChoose(k){const s=G[k],H=G.mem[k],pool=CARDS.filter(c=>!c.req||c.req(G));
+ const hawk=(s.P<35?.6:0)+(elect(k)?.5:0)+(s.M<G[OP[k]].M-10?.3:0);
+ const sc=c=>{let v=rnd()*1.2;
+  if(H>.3)v+=c.h*(H*1.6+hawk);else if(G.T>65)v+=-c.h*1.4;else v+=-c.h*.4;
+  v+=((c.me&&(c.me.K||0)+(c.me.E||0)+(c.me.M||0)+(c.me.A||0))||0)*.06;
+  if(s.P<30&&c.me&&c.me.P>0)v+=.8;if(G.T>85&&c.h>.5&&hawk<.6)v-=2;return v};
+ return pool.map(c=>[sc(c),c]).sort((a,b)=>b[0]-a[0]).slice(0,2).map(x=>x[1])}
+function passive(){for(const k of["US","CN"]){const s=G[k];
+  s.E=cl(s.E+.6+G.Tr/120-G.T/70+(s.K-60)/80);s.P=cl(s.P+(50-s.P)*.06+(s.E-60)/40-(G.T>70?1:0));s.A=cl(s.A+(G.T>60&&k=="US"?.5:0))}
+ G.Tr=cl(G.Tr+(G.R-50)/25-(G.T-40)/30);G.R=cl(G.R+(50-G.R)*.03);G.T=cl(G.T+(G.T>60?.5:-.6))}
+function turn(){if(!sel.length){toast("至少選一張牌");return}
+ prev={US:{...G.US},CN:{...G.CN}};const mine=sel.map(i=>hand[i]),ai=aiChoose(OP[me]);
+ log(`<p style="opacity:.6">── ${yr()} Q${qt()} ──</p>`);let inc=0;
+ const order=[...mine.map(c=>[me,c]),...ai.map(c=>[OP[me],c])].sort(()=>rnd()-.5);
+ for(const [k,c] of order){inc+=apply(k,c);fxVisual(k,c)}
+ let ev=null;if(rnd()<.35){ev=pick(EVENTS);let extra="";if(ev.f)extra=ev.f(G)||"";if(ev.inc)inc+=1;
+  log(`<p>📰 <b>${ev.t}</b>：${ev.d}${extra?" "+extra:""}</p>`)}
+ passive();hud();
+ if(rnd()<inc+G.T/400)return incident();next()}
+function next(){if(G.T>=100||G[me].P<=3)return ending();G.q++;if(G.q>=20)return ending();
+ G.hist.push(G.T);hud();deal()}
+/* ---------- 海上事故小遊戲 ---------- */
+function incident(){mode="storm";stormT=10;spawnT=0;stormHit=0;stormMiss=0;$("bot").classList.add("hidden");
+ modal(`<h2>海上事故！</h2><p>雙方艦艇近距離接觸，各種「？」訊號正在冒出。10 秒內點掉泡泡澄清，漏掉的會變成誤判。</p><div class="ch"><button class="b" id="go">開啟熱線</button></div>`);
+ $("go").onclick=()=>{close();$("storm").style.display="block";beep(700)}}
+function stormEnd(){mode="play";$("storm").style.display="none";clearSignals();
+ const d=Math.min(25,stormMiss*2.5)-stormHit*1.5;G.T=cl(G.T+d);G.R=cl(G.R+stormHit-stormMiss*2);
+ log(`<p>⚓ <b>海上事故</b>：澄清 ${stormHit}、誤判 ${stormMiss} → 緊張 ${d>0?"+":""}${Math.round(d)}</p>`);
+ $("bot").classList.remove("hidden");hud();next()}
+/* ---------- 結局 ---------- */
+function ending(){mode="end";$("bot").classList.add("hidden");const pm=power(me),po=power(OP[me]);let t,d,c;
+ if(G.T>=100){t="急性危機";d="事故後失聯，誤判層層升級。沒有贏家，只有代價。";c="var(--cn)"}
+ else if(G[me].P<=3){t="下台";d="國內民意崩盤，你的政府在任期中倒台。";c="#666"}
+ else if(G.T<35&&G.R>=55){t="有規則的競爭";d="熱線、白名單與通報機制運作。競爭繼續，但有護欄。";c="var(--sea)"}
+ else if(G.T<55){t="冷和平";d="貿易與摩擦並存，偶有風浪但未失控。";c="#5c8a6a"}
+ else {t="長期對峙";d="警戒延長，臨時措施成為常態，兩邊都在消耗。";c="var(--gold)"}
+ const avg=G.hist.length?Math.round(G.hist.reduce((a,b)=>a+b,0)/G.hist.length):G.T;
+ modal(`<h2 style="color:${c}">${t}</h2><p>${d}</p>
+ <p>綜合國力：<b>${NM[me]} ${pm}</b> vs ${NM[OP[me]]} ${po}　${pm>po?"你領先":"你落後"} ${Math.abs(pm-po)}<br>
+ 撐過 ${G.q+(G.q<20?1:0)} 季・平均緊張 ${avg}・最終互信 ${Math.round(G.R)}・貿易 ${Math.round(G.Tr)}</p>
+ <div class="ch"><button class="b" id="ag">再推演一次</button></div><p style="font-size:12px;opacity:.7;margin-top:8px">假設情境，數值為遊戲設計，非預測。</p>`);
+ $("ag").onclick=()=>{close();intro()}}
+function intro(){mode="intro";$("bot").classList.add("hidden");newGame("US");hud();
+ modal(`<h2>海峽訊號 2027–2031</h2><p>20 季的中美互動推演。每季從手牌選 <b>最多 2 張</b>行動，AI 對手同時出牌。</p>
+ <p>・每個行動會送出訊號，<b>互信越低越容易被誤讀</b>成挑釁。<br>・AI 會依你過去的訊號、自身民意與選舉季調整鷹鴿。<br>・緊張高時容易發生<b>海上事故</b>，要在 10 秒內點掉誤讀泡泡。<br>・目標：國力領先，同時別讓緊張衝到 100，也別讓民意崩盤。</p>
+ <div class="ch"><button class="b" data-s="US">扮演美方<small>科技、盟友領先；選舉季民意波動大</small></button><button class="b" data-s="CN">扮演中方<small>製造與稀土籌碼；軍力在區域內追趕</small></button></div>`);
+ for(const b of document.querySelectorAll("[data-s]"))b.onclick=()=>{newGame(b.dataset.s);close();mode="play";G.log=[];$("log").innerHTML="";
+  log(`<p>你扮演<b>${NM[me]}</b>。選牌後按「執行本季行動」。</p>`);$("bot").classList.remove("hidden");prev=null;hud();deal();beep(520)}}
+$("end").onclick=turn;$("tg").onclick=()=>{logOpen=!logOpen;$("log").classList.toggle("hidden",!logOpen)};
 
 /* ---------- 3D ---------- */
-const cv=$("c"),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
-R.setPixelRatio(Math.min(2,devicePixelRatio));
-const sc=new THREE.Scene();sc.background=new THREE.Color(0xd9e9ee);sc.fog=new THREE.Fog(0xd9e9ee,40,110);
+const cv=$("c"),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));
+const sc=new THREE.Scene();sc.background=new THREE.Color(0xd9e9ee);sc.fog=new THREE.Fog(0xd9e9ee,45,120);
 const cam=new THREE.PerspectiveCamera(50,1,.1,300);
-sc.add(new THREE.HemisphereLight(0xfff4e6,0x5d8ea0,.95));
-const sun=new THREE.DirectionalLight(0xffe2c0,.8);sun.position.set(20,30,10);sc.add(sun);
-// sea
-const sg=new THREE.PlaneGeometry(200,200,80,80);sg.rotateX(-Math.PI/2);
-const sea=new THREE.Mesh(sg,new THREE.MeshLambertMaterial({color:0x7fb6c9,flatShading:true}));sc.add(sea);
-const base=sg.attributes.position.array.slice();
-// coasts
-function land(x,z,col,n){const g=new THREE.Group();for(let i=0;i<n;i++){const m=new THREE.Mesh(new THREE.ConeGeometry(3+Math.random()*4,2+Math.random()*5,6),new THREE.MeshLambertMaterial({color:col,flatShading:true}));m.position.set(x+(Math.random()-.5)*30,0,z+(Math.random()-.5)*8);g.add(m)}sc.add(g)}
-land(0,-42,0x9fb98a,14);land(0,42,0xb7c99a,10);
-const isl=new THREE.Mesh(new THREE.ConeGeometry(6,5,7),new THREE.MeshLambertMaterial({color:0x8fae7e,flatShading:true}));isl.position.set(-14,0,4);sc.add(isl);
-// city towers on far coast
-for(let i=0;i<8;i++){const h=2+Math.random()*6,b=new THREE.Mesh(new THREE.BoxGeometry(1.2,h,1.2),new THREE.MeshLambertMaterial({color:0xb89a9a}));b.position.set(-12+i*3.5,h/2,-36);sc.add(b)}
-// ships
-function ship(col,big){const g=new THREE.Group(),L=big?6:4;
- const hull=new THREE.Mesh(new THREE.BoxGeometry(L,.8,1.4),new THREE.MeshLambertMaterial({color:0x56606c}));hull.position.y=.4;g.add(hull);
- const bow=new THREE.Mesh(new THREE.ConeGeometry(.7,1.4,4),new THREE.MeshLambertMaterial({color:0x56606c}));bow.rotation.z=-Math.PI/2;bow.position.set(L/2+.6,.4,0);g.add(bow);
- const tw=new THREE.Mesh(new THREE.BoxGeometry(1.2,1.4,1),new THREE.MeshLambertMaterial({color:col}));tw.position.set(-.3,1.5,0);g.add(tw);
- const mast=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,1.6),new THREE.MeshLambertMaterial({color:0x333333}));mast.position.set(-.3,3,0);g.add(mast);
- sc.add(g);return g}
-function cargo(){const g=new THREE.Group();const h=new THREE.Mesh(new THREE.BoxGeometry(7,1,2),new THREE.MeshLambertMaterial({color:0x3b4a5a}));h.position.y=.5;g.add(h);
- const cs=[0xc4504a,0x4f8fa8,0xd9a441,0x7a9e6e];for(let i=0;i<5;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(1.1,.8,1.6),new THREE.MeshLambertMaterial({color:cs[i%4]}));b.position.set(-2.4+i*1.2,1.4,0);g.add(b)}sc.add(g);return g}
+sc.add(new THREE.HemisphereLight(0xfff4e6,0x5d8ea0,.95));const sun=new THREE.DirectionalLight(0xffe2c0,.8);sun.position.set(20,30,10);sc.add(sun);
+const sg=new THREE.PlaneGeometry(200,200,70,70);sg.rotateX(-Math.PI/2);
+const sea=new THREE.Mesh(sg,new THREE.MeshLambertMaterial({color:0x7fb6c9,flatShading:true}));sc.add(sea);const base=sg.attributes.position.array.slice();
+const L=c=>new THREE.MeshLambertMaterial({color:c,flatShading:true});
+function land(z,col,n){for(let i=0;i<n;i++){const m=new THREE.Mesh(new THREE.ConeGeometry(3+rnd()*4,2+rnd()*5,6),L(col));m.position.set((rnd()-.5)*70,0,z+(rnd()-.5)*8);sc.add(m)}}
+land(-44,0x9fb98a,16);land(44,0xb7c99a,12);
+const isl=new THREE.Mesh(new THREE.ConeGeometry(6,5,7),L(0x8fae7e));isl.position.set(-14,0,2);sc.add(isl);
+for(let i=0;i<9;i++){const h=2+rnd()*6,b=new THREE.Mesh(new THREE.BoxGeometry(1.2,h,1.2),L(0xb89a9a));b.position.set(-14+i*3.5,h/2,-38);sc.add(b)}
+function ship(col,big){const g=new THREE.Group(),l=big?6:4,gr=L(0x56606c);
+ const hull=new THREE.Mesh(new THREE.BoxGeometry(l,.8,1.4),gr);hull.position.y=.4;g.add(hull);
+ const bow=new THREE.Mesh(new THREE.ConeGeometry(.7,1.4,4),gr);bow.rotation.z=-Math.PI/2;bow.position.set(l/2+.6,.4,0);g.add(bow);
+ const tw=new THREE.Mesh(new THREE.BoxGeometry(1.2,1.4,1),L(col));tw.position.set(-.3,1.5,0);g.add(tw);
+ const fl=new THREE.Mesh(new THREE.BoxGeometry(.8,.5,.05),L(col));fl.position.set(-.3,3,0);g.add(fl);sc.add(g);return g}
+function cargo(){const g=new THREE.Group();const h=new THREE.Mesh(new THREE.BoxGeometry(7,1,2),L(0x3b4a5a));h.position.y=.5;g.add(h);
+ const cs=[0xc4504a,0x4f8fa8,0xd9a441,0x7a9e6e];for(let i=0;i<5;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(1.1,.8,1.6),L(cs[i%4]));b.position.set(-2.4+i*1.2,1.4,0);g.add(b)}sc.add(g);return g}
 const fleet=[];
-for(let i=0;i<4;i++)fleet.push({m:ship(0x4f78b0,i==0),side:"美方",x:-20+i*9,z:10+(i%2)*4,v:.6+Math.random()*.4,dir:1});
-for(let i=0;i<4;i++)fleet.push({m:ship(0xc4504a,i==0),side:"中方",x:20-i*9,z:-10-(i%2)*4,v:.6+Math.random()*.4,dir:-1});
-for(let i=0;i<2;i++)fleet.push({m:cargo(),side:"商船",x:-30+i*40,z:0,v:1.1,dir:1});
-// signals: sprite bubbles
-function bubbleTex(col){const c=document.createElement("canvas");c.width=c.height=128;const x=c.getContext("2d");
- x.fillStyle=col;x.beginPath();x.arc(64,58,48,0,7);x.fill();x.beginPath();x.moveTo(50,100);x.lineTo(64,124);x.lineTo(78,100);x.fill();
- x.fillStyle="#fff";x.font="bold 64px sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText("?",64,60);return new THREE.CanvasTexture(c)}
-const TX=bubbleTex("#d9a441"),TXR=bubbleTex("#c4504a");
-const MSG=["演訓？","挑釁？","封鎖？","制裁？","越線？","誤會？"];
-function spawn(){const ships=fleet.filter(f=>f.side!="商船");const f=ships[Math.random()*ships.length|0];
- const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:TX,depthTest:false}));sp.scale.set(3,3,1);sc.add(sp);
- signals.push({sp,f,life:0,max:Math.max(2.2,4.5-round*.4-S.T/60),txt:MSG[Math.random()*MSG.length|0]})}
+for(let i=0;i<7;i++)fleet.push({m:ship(0x3f6fb0,i==0),k:"US",i,x:-30+i*9,lane:1+(i%3)*.35,v:.5+rnd()*.4,dir:1});
+for(let i=0;i<7;i++)fleet.push({m:ship(0xc4504a,i==0),k:"CN",i,x:30-i*9,lane:-1-(i%3)*.35,v:.5+rnd()*.4,dir:-1});
+for(let i=0;i<5;i++)fleet.push({m:cargo(),k:"TR",i,x:-40+i*18,lane:0,v:1,dir:i%2?1:-1});
+// 演訓閃光
+const flashes=[];function fxVisual(k,c){if(c.c!="軍事"&&c.c!="外交")return;const col=c.h>0?0xffb070:0x9fe0ff;
+ for(const f of fleet.filter(f=>f.k==k&&f.m.visible).slice(0,c.h>0?5:2)){const m=new THREE.Mesh(new THREE.SphereGeometry(1,10,8),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.8}));m.position.copy(f.m.position);sc.add(m);flashes.push({m,t:0})}}
+// 訊號泡泡
+function tex(col){const c=document.createElement("canvas");c.width=c.height=128;const x=c.getContext("2d");x.fillStyle=col;x.beginPath();x.arc(64,58,48,0,7);x.fill();x.beginPath();x.moveTo(50,100);x.lineTo(64,124);x.lineTo(78,100);x.fill();x.fillStyle="#fff";x.font="bold 64px sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText("?",64,60);return new THREE.CanvasTexture(c)}
+const TX=tex("#d9a441"),TXR=tex("#c4504a");const MSG=["演訓？","挑釁？","封鎖？","越線？","誤會？","攔截？"];
+function spawn(){const sh=fleet.filter(f=>f.k!="TR"&&f.m.visible),f=pick(sh);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:TX,depthTest:false}));sc.add(sp);
+ signals.push({sp,f,life:0,max:Math.max(1.8,3.6-G.T/80),txt:pick(MSG)})}
 function clearSignals(){for(const s of signals)sc.remove(s.sp);signals=[]}
-
-let w=0,h=0;function size(){w=innerWidth;h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?62:48;cam.updateProjectionMatrix()}
-addEventListener("resize",size);size();
-
-const ray=new THREE.Raycaster(),pt=new THREE.Vector2();
-cv.addEventListener("pointerdown",e=>{if(mode!="storm")return;pt.set(e.clientX/w*2-1,-e.clientY/h*2+1);ray.setFromCamera(pt,cam);
- let best=null,bd=1e9;for(const s of signals){const p=s.sp.position.clone().project(cam);const d=Math.hypot((p.x-pt.x)*w,(p.y-pt.y)*h);if(d<70&&d<bd){bd=d;best=s}}
- if(best){sc.remove(best.sp);signals.splice(signals.indexOf(best),1);S.R=cl(S.R+1.5);S.T=cl(S.T-1);score++;toast("已澄清："+best.txt,"#bfe6c9");hud();beep(660)}});
-
-let AC;function beep(f){try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=.06;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.2);o.stop(AC.currentTime+.2)}catch(e){}}
-
-/* ---------- flow ---------- */
-function intro(){mode="intro";$("phase").textContent="海峽訊號";sheet(`<h2>海峽訊號：2027–2031</h2>
-<p>你是危機溝通室的協調官。每一年先做一個政策選擇，再進入<b>訊號風暴</b>：船上冒出「？」誤讀泡泡，<b>點它</b>就能澄清。漏掉的泡泡會推高緊張。</p>
-<p>緊張到 100 就爆發急性危機；撐過五年，看看你走向哪一種結局。</p>
-<div class="ch"><button class="go" id="start">開始推演</button></div><div class="hint">假設情境，供比較不同發展路徑；非預測。</div>`);
- $("start").onclick=()=>{beep(520);choose()}}
-function choose(){mode="choose";const ev=EVENTS[round];$("yr").textContent=ev.y;$("phase").textContent="政策選擇";
- sheet(`<h2>${ev.t}</h2><p>${ev.d}</p><div class="ch">${ev.c.map((c,i)=>`<button data-i="${i}">${c[0]}<small>${c[1]}</small></button>`).join("")}</div>`);
- for(const b of document.querySelectorAll("[data-i]"))b.onclick=()=>{const fx=ev.c[+b.dataset.i][2];for(const k in fx)S[k]=cl(S[k]+fx[k]);hud();beep(440);
-  if(S.T>=100)return ending();storm()}}
-function storm(){mode="storm";stormT=15;spawnT=0;score=0;$("phase").textContent="訊號風暴 15";
- sheet("");toast("點擊「？」澄清誤讀！")}
-function after(){mode="after";clearSignals();const ev=EVENTS[round];S.E=cl(S.E+(S.R-50)/10);hud();
- sheet(`<h2>${ev.y} 結算</h2><p>你澄清了 <b>${score}</b> 個誤讀訊號。${S.T>70?"海面火藥味很重，下一年更難。":S.T<35?"各方熱線暢通，局勢可控。":"緊張仍在，但沒有失控。"}</p>
- <div class="ch"><button class="go" id="nx">${round<4?"前往 "+(EVENTS[round].y+1):"看結局"}</button></div>`);
- $("nx").onclick=()=>{round++;round<5?choose():ending()}}
-function ending(){mode="end";clearSignals();$("phase").textContent="結局";
- let k;if(S.T>=100)k=3;else if(S.T<35&&S.R>=60)k=0;else if(S.T<60)k=1;else k=2;
- const E=[["當下澄清","各方說明立場，緊張止於外交。你讓規則跑在誤解前面。","#4f8fa8"],
-  ["短暫升高","演訓如期結束，各方解除警戒。有驚無險，但下次呢？","#5c8a6a"],
-  ["長期對峙","警戒延長，臨時措施成為常態。沒有爆發，也沒有放鬆。","#b08a3a"],
-  ["急性危機","事故後失聯，誤判風險上升。熱線，是最便宜的保險。","#c4504a"]][k];
- sheet(`<div class="end" style="color:${E[2]}">${E[0]}</div><p>${E[1]}</p>
- <span class="tag">緊張 ${Math.round(S.T)}</span><span class="tag">互信 ${Math.round(S.R)}</span><span class="tag">經濟 ${Math.round(S.E)}</span>
- <div class="ch"><button class="go" id="again">再推演一次</button></div><div class="hint">假設情境，供比較不同發展路徑。</div>`);
- $("again").onclick=()=>{S={T:35,R:50,E:60};round=0;hud();choose()}}
-
-/* ---------- loop ---------- */
+let w=0,h=0;function size(){w=innerWidth;h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?66:48;cam.updateProjectionMatrix()}addEventListener("resize",size);size();
+cv.addEventListener("pointerdown",e=>{if(mode!="storm"||$("modal").classList.contains("on"))return;const px=e.clientX,py=e.clientY;let best=null,bd=1e9;
+ for(const s of signals){const p=s.sp.position.clone().project(cam),sx=(p.x+1)/2*w,sy=(1-p.y)/2*h,d=Math.hypot(sx-px,sy-py);if(d<75&&d<bd){bd=d;best=s}}
+ if(best){sc.remove(best.sp);signals.splice(signals.indexOf(best),1);stormHit++;toast("已澄清："+best.txt,"#bfe6c9");beep(660)}});
+let AC;function beep(f){try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=.05;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.18);o.stop(AC.currentTime+.18)}catch(e){}}
 let last=performance.now(),tt=0;
-function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;tt+=dt;
- const p=sg.attributes.position.array,amp=.25+S.T/160;
- for(let i=0;i<p.length;i+=3){p[i+1]=Math.sin(base[i]*.15+tt*1.3)*amp+Math.cos(base[i+2]*.2+tt)*amp*.7}
- sg.attributes.position.needsUpdate=true;
- sea.material.color.setHSL(.54-.06*S.T/100,.38,.62-.1*S.T/100);
- const sp=(mode=="storm"?1.6:1)*(.6+S.T/120);
- for(const f of fleet){f.x+=f.v*f.dir*dt*sp*2;if(f.x>34)f.dir=-1;if(f.x<-34)f.dir=1;
-  f.m.position.set(f.x,Math.sin(tt*2+f.x)*.15,f.z+Math.sin(tt*.5+f.x*.1)*1.5);f.m.rotation.y=f.dir>0?0:Math.PI;f.m.rotation.z=Math.sin(tt*2+f.z)*.05}
- const a=tt*.08;cam.position.set(Math.sin(a)*40,26,Math.cos(a)*40);cam.lookAt(0,0,0);
- if(mode=="storm"){stormT-=dt;spawnT-=dt;$("phase").textContent="訊號風暴 "+Math.max(0,Math.ceil(stormT));
-  if(spawnT<=0&&stormT>1.5){spawn();spawnT=Math.max(.45,1.2-round*.12-S.T/250)}
-  for(let i=signals.length-1;i>=0;i--){const s=signals[i];s.life+=dt;const k=s.life/s.max;
-   s.sp.position.copy(s.f.m.position).add(new THREE.Vector3(0,4+k*1.5,0));s.sp.scale.setScalar(2.6+k*1.6);
-   s.sp.material.map=k>.6?TXR:TX;
-   if(k>=1){sc.remove(s.sp);signals.splice(i,1);S.T=cl(S.T+6);S.R=cl(S.R-2);toast("誤判："+s.txt,"#ffb3ad");hud();beep(180);if(S.T>=100){ending();break}}}
-  if(stormT<=0&&mode=="storm")after()}
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;tt+=dt;const T=G?G.T:30;
+ const p=sg.attributes.position.array,amp=.25+T/150;for(let i=0;i<p.length;i+=3)p[i+1]=Math.sin(base[i]*.15+tt*1.3)*amp+Math.cos(base[i+2]*.2+tt)*amp*.7;
+ sg.attributes.position.needsUpdate=true;sea.material.color.setHSL(.54-.06*T/100,.38,.62-.12*T/100);
+ const gap=20-T*.14,sp=.6+T/110+(mode=="storm"?.8:0);
+ for(const f of fleet){let vis=true;if(G){vis=f.k=="TR"?f.i<Math.round(G.Tr/20):f.i<Math.max(1,Math.round(G[f.k].M/14))}f.m.visible=vis;
+  f.x+=f.v*f.dir*dt*sp*2;if(f.x>38)f.dir=-1;if(f.x<-38)f.dir=1;const z=f.k=="TR"?(f.dir>0?3:-3):f.lane*gap*.6;
+  f.m.position.set(f.x,Math.sin(tt*2+f.x)*.15,z+Math.sin(tt*.5+f.x*.1)*1.2);f.m.rotation.y=f.dir>0?0:Math.PI;f.m.rotation.z=Math.sin(tt*2+f.lane)*.05}
+ for(let i=flashes.length-1;i>=0;i--){const x=flashes[i];x.t+=dt;x.m.scale.setScalar(1+x.t*6);x.m.material.opacity=.8*(1-x.t/1.2);if(x.t>1.2){sc.remove(x.m);flashes.splice(i,1)}}
+ const a=tt*.07;cam.position.set(Math.sin(a)*42,30,Math.cos(a)*42);cam.lookAt(0,0,0);
+ if(mode=="storm"&&!$("modal").classList.contains("on")){stormT-=dt;spawnT-=dt;$("storm").textContent="海上事故 "+Math.max(0,Math.ceil(stormT))+" 秒・點擊「？」";
+  if(spawnT<=0&&stormT>1.2){spawn();spawnT=Math.max(.4,.9-G.T/300)}
+  for(let i=signals.length-1;i>=0;i--){const s=signals[i];s.life+=dt;const k=s.life/s.max;s.sp.position.copy(s.f.m.position).add(new THREE.Vector3(0,4+k*1.5,0));s.sp.scale.setScalar(2.8+k*1.6);s.sp.material.map=k>.6?TXR:TX;
+   if(k>=1){sc.remove(s.sp);signals.splice(i,1);stormMiss++;toast("誤判："+s.txt,"#ffb3ad");beep(180)}}
+  if(stormT<=0)stormEnd()}
  R.render(sc,cam);requestAnimationFrame(loop)}
-hud();intro();requestAnimationFrame(loop);
+intro();requestAnimationFrame(loop);
 }
 </script></body></html>
